@@ -2,6 +2,7 @@
 #include "Vector3.h"
 #include "Vector4.h"
 #include "Matrix4x4.h"
+#include "Collision.h"
 #include <cstdint>
 #include <d3d12.h>
 #include <array>
@@ -35,6 +36,11 @@ struct ParticleForGPU {
 	Matrix4x4 WVP;
 	Matrix4x4 world;
 	Vector4 color;
+};
+
+struct AccelerationField {
+	Vector3 acceleration{0.0f, -9.8f, 0.0f};
+	AABB area{};
 };
 
 // パーティクルの発生設定

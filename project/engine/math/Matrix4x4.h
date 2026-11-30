@@ -29,6 +29,7 @@ class Matrix4x4 {
 	// 単位行列の生成
 	static Matrix4x4 MakeIdentity4x4();
 
+	// 座標変換
 	static Vector3 TransformCoord(const Vector3 &v, const Matrix4x4 &m);
 
 	// 平行移動行列の生成
