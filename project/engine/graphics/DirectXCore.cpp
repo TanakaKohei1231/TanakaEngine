@@ -236,7 +236,7 @@ void DirectXCore::InitializeDevice() {
 void DirectXCore::InitializeInfoQueue() {
 #ifdef _DEBUG
 
-	Microsoft::WRL::ComPtr<ID3D12InfoQueue> infoQueue;
+	ComPtr<ID3D12InfoQueue> infoQueue;
 
 	if (SUCCEEDED(device_->QueryInterface(IID_PPV_ARGS(infoQueue.GetAddressOf())))) {
 		// ヤバいエラー時に止まる

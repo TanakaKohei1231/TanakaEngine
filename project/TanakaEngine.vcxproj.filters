@@ -95,6 +95,10 @@
     <ClCompile Include="Ease.cpp" />
     <ClCompile Include="ParticleEmitter.cpp" />
     <ClCompile Include="ParticleSystem.cpp" />
+    <ClCompile Include="SpriteRenderer.cpp" />
+    <ClCompile Include="Sprite.cpp" />
+    <ClCompile Include="GraphicsUtility.cpp" />
+    <ClCompile Include="TextureManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl">
@@ -168,6 +172,10 @@
     <ClInclude Include="Ease.h" />
     <ClInclude Include="ParticleEmitter.h" />
     <ClInclude Include="ParticleSystem.h" />
+    <ClInclude Include="SpriteRenderer.h" />
+    <ClInclude Include="Sprite.h" />
+    <ClInclude Include="GraphicsUtility.h" />
+    <ClInclude Include="TextureManager.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">

@@ -1,0 +1,189 @@
+#include "Sprite.h"
+#include "SpriteRenderer.h"
+#include "engine/platform/Window.h"
+#include "engine/graphics/DirectXCore.h"
+#include "GraphicsUtility.h"
+#include <cassert>
+
+void Sprite::Initialize(SpriteRenderer *spriteRenderer, D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) {
+	assert(spriteRenderer);
+	spriteRenderer_ = spriteRenderer;
+	textureHandle_ = textureHandle;
+
+	// 頂点バッファの初期化
+	InitializeVertexBuffer();
+
+	// インデックスバッファの初期化
+	InitializeIndexBuffer();
+
+	// マテリアルの初期化
+	InitializeMaterial();
+
+	// 座標変換行列の初期化
+	InitializeTransformationMatrix();
+}
+
+void Sprite::Update() {
+	// 左下
+	vertexData_[0].position = {0.0f, 1.0f, 0.0f, 1.0f};
+	vertexData_[0].texcoord = {0.0f, 1.0f};
+	vertexData_[0].normal = {0.0f, 0.0f, -1.0f};
+
+	// 左上
+	vertexData_[1].position = {0.0f, 0.0f, 0.0f, 1.0f};
+	vertexData_[1].texcoord = {0.0f, 0.0f};
+	vertexData_[1].normal = {0.0f, 0.0f, -1.0f};
+
+	// 右下
+	vertexData_[2].position = {1.0f, 1.0f, 0.0f, 1.0f};
+	vertexData_[2].texcoord = {1.0f, 1.0f};
+	vertexData_[2].normal = {0.0f, 0.0f, -1.0f};
+
+	// 右上
+	vertexData_[3].position = {1.0f, 0.0f, 0.0f, 1.0f};
+	vertexData_[3].texcoord = {1.0f, 0.0f};
+	vertexData_[3].normal = {0.0f, 0.0f, -1.0f};
+
+	// 座標・回転・サイズを変換情報へ反映
+	Transform transform{};
+
+	transform.scale = {size_.x, size_.y, 1.0f};
+	transform.rotate = {0.0f, 0.0f, rotation_};
+	transform.translate = {position_.x, position_.y, 0.0f};
+
+	// ワールド行列
+	Matrix4x4 worldMatrix = Matrix4x4::MakeAffineMatrix(transform);
+
+	// 平行投影行列
+	Matrix4x4 projectionMatrix = Matrix4x4::MakeOrthographicMatrix(0.0f, 0.0f, float(Window::kClientWidth), float(Window::kClientHeight), 0.0f, 100.0f);
+
+	// WVP行列
+	transformationMatrixData_->WVP = Matrix4x4::Multiply(worldMatrix, projectionMatrix);
+
+	// World行列
+	transformationMatrixData_->world = worldMatrix;
+}
+
+void Sprite::Draw() {
+	const auto &commandList = spriteRenderer_->GetDirectXCore()->GetCommandList();
+
+	// 頂点バッファを設定
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
+
+	// インデックスバッファを設定
+	commandList->IASetIndexBuffer(&indexBufferView_);
+
+	// マテリアルを設定
+	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+
+	// 座標変換行列を設定
+	commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResource_->GetGPUVirtualAddress());
+
+	// テクスチャを設定
+	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
+
+	// 描画
+	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
+}
+
+void Sprite::InitializeVertexBuffer() {
+	const auto &device = spriteRenderer_->GetDirectXCore()->GetDevice();
+
+	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * 4);
+
+	// 頂点バッファビュー
+	vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
+
+	vertexBufferView_.SizeInBytes = sizeof(VertexData) * 4;
+
+	vertexBufferView_.StrideInBytes = sizeof(VertexData);
+
+	// 頂点データを書き込むためのアドレス
+	HRESULT hr = vertexResource_->Map(0, nullptr, reinterpret_cast<void **>(&vertexData_));
+
+	assert(SUCCEEDED(hr));
+	(void)hr;
+}
+
+
+void Sprite::InitializeIndexBuffer() {
+	const auto &device = spriteRenderer_->GetDirectXCore()->GetDevice();
+
+	// インデックスリソースの生成
+	indexResource_ = CreateBufferResource(device, sizeof(uint32_t) * 6);
+
+	// インデックスバッファビューの設定
+	indexBufferView_.BufferLocation = indexResource_->GetGPUVirtualAddress();
+
+	indexBufferView_.SizeInBytes = sizeof(uint32_t) * 6;
+	indexBufferView_.Format = DXGI_FORMAT_R32_UINT;
+
+	// インデックスデータのアドレスを取得
+	HRESULT hr = indexResource_->Map(0, nullptr, reinterpret_cast<void **>(&indexData_));
+
+	assert(SUCCEEDED(hr));
+	(void)hr;
+
+	// インデックスの初期値
+	indexData_[0] = 0;
+	indexData_[1] = 1;
+	indexData_[2] = 2;
+	indexData_[3] = 1;
+	indexData_[4] = 3;
+	indexData_[5] = 2;
+}
+
+
+
+void Sprite::InitializeMaterial() {
+	const auto &device = spriteRenderer_->GetDirectXCore()->GetDevice();
+
+	// マテリアルリソースの生成
+	materialResource_ = CreateBufferResource(device, sizeof(Material));
+
+	// マテリアルデータのアドレスを取得
+	HRESULT hr = materialResource_->Map(0, nullptr, reinterpret_cast<void **>(&materialData_));
+
+	assert(SUCCEEDED(hr));
+	(void)hr;
+
+	// マテリアルの初期値
+	*materialData_ = {};
+
+	materialData_->color = {1.0f, 1.0f, 1.0f, 1.0f};
+
+	// LIGHTING_NONEに相当
+	materialData_->lightingType = 0;
+
+	materialData_->uvTransform = Matrix4x4::MakeIdentity4x4();
+}
+
+
+
+void Sprite::InitializeTransformationMatrix() {
+	const auto &device = spriteRenderer_->GetDirectXCore()->GetDevice();
+
+	// 座標変換行列リソースの生成
+	transformationMatrixResource_ = CreateBufferResource(device, sizeof(TransformationMatrix));
+
+	// データを書き込むアドレスを取得
+	HRESULT hr = transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void **>(&transformationMatrixData_));
+
+	assert(SUCCEEDED(hr));
+	(void)hr;
+
+	// 初期値
+	transformationMatrixData_->WVP = Matrix4x4::MakeIdentity4x4();
+
+	transformationMatrixData_->world = Matrix4x4::MakeIdentity4x4();
+}
+
+Vector4 Sprite::GetColor() const {
+	assert(materialData_ != nullptr);
+	return materialData_->color;
+}
+
+void Sprite::SetColor(const Vector4 &color) {
+	assert(materialData_ != nullptr);
+	materialData_->color = color;
+}
