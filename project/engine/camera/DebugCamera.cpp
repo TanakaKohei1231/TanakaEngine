@@ -37,6 +37,12 @@ void DebugCamera::UpdateMatrix() {
 	Matrix4x4 translateMatrix = Matrix4x4::MakeTranslateMatrix(translation_);
 	Matrix4x4 worldMatrix = Matrix4x4::Multiply(translateMatrix, matRot_);
 
+	worldPosition_ = {
+	    worldMatrix.m_[3][0],
+	    worldMatrix.m_[3][1],
+	    worldMatrix.m_[3][2],
+	};
+
 	Matrix4x4 viewMatrix = Matrix4x4::Inverse(worldMatrix);
 	viewProjectionMatrix_ = Matrix4x4::Multiply(viewMatrix, projectionMatrix_);
 }

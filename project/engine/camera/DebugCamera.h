@@ -14,6 +14,8 @@ class DebugCamera {
 	// カメラの回転行列を取得
 	const Matrix4x4 &GetCameraRotationMatrix() const { return matRot_; }
 
+	const Vector3 &GetWorldPosition() const { return worldPosition_; }
+
 
   private:
 
@@ -22,6 +24,9 @@ class DebugCamera {
 
 	// ローカル座標
 	Vector3 translation_ = {};
+
+	// ワールド座標
+	Vector3 worldPosition_{};
 
 	// 累積回転行列
 	Matrix4x4 matRot_{};
