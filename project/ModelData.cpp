@@ -1,4 +1,3 @@
-#define _USE_MATH_DEFINES
 #include "ModelData.h"
 #include "GraphicsUtility.h"
 #include <fstream>
@@ -7,6 +6,7 @@
 #include <cassert>
 #include <cstring>
 #include <cmath>
+#include <numbers>
 
 using namespace Microsoft::WRL;
 
@@ -229,7 +229,7 @@ ModelData CreateSphereModelData(uint32_t subdivision, float radius) {
 	MeshData sphereMesh{};
 	sphereMesh.name = "sphere";
 
-	const float kPi = static_cast<float>(M_PI);
+	const float kPi = std::numbers::pi_v<float>;
 
 	for (uint32_t latitudeIndex = 0; latitudeIndex < subdivision; ++latitudeIndex) {
 		float latitude0 = kPi * static_cast<float>(latitudeIndex) / static_cast<float>(subdivision);

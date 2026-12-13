@@ -6,19 +6,12 @@
 #include <fstream>
 #include <chrono>
 #include <d3d12.h>
-#include <dxgi1_6.h>
 #include <cassert>
 #include <dbghelp.h>
 #include <strsafe.h>
 #include <dxcapi.h>
 #include"Matrix4x4.h"
-#include"externals/DirectXTex/DirectXTex.h"
-#include "externals/DirectXTex/d3dx12.h"
-#define _USE_MATH_DEFINES
-#include <math.h>
-#include <cmath>
 #include "Vector2.h"
-#include <sstream>
 #include <vector>
 #include <cstring>
 #include <wrl.h>
@@ -26,7 +19,6 @@
 #define DIRECTINPUT_VERSION 0x0800 // DirectInputのバージョン指定
 #include <dinput.h>
 #include <Xinput.h>
-#include <unordered_map>
 #include "engine/camera/DebugCamera.h"
 #include "engine/input/Input.h"
 #include "engine/platform/Window.h"
