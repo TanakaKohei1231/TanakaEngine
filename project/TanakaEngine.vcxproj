@@ -188,6 +188,11 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
     </ClCompile>
     <ClCompile Include="engine\math\Matrix4x4.cpp" />
+    <ClCompile Include="Model.cpp" />
+    <ClCompile Include="ModelData.cpp" />
+    <ClCompile Include="ModelManager.cpp" />
+    <ClCompile Include="Object3D.cpp" />
+    <ClCompile Include="Object3DRenderer.cpp" />
     <ClCompile Include="ParticleEmitter.cpp" />
     <ClCompile Include="ParticleSystem.cpp" />
     <ClCompile Include="engine\utility\StringUtility.cpp" />
@@ -243,6 +248,11 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="engine\utility\Logger.h" />
     <ClInclude Include="engine\math\Matrix4x4.h" />
     <ClInclude Include="GraphicsUtility.h" />
+    <ClInclude Include="Model.h" />
+    <ClInclude Include="ModelData.h" />
+    <ClInclude Include="ModelManager.h" />
+    <ClInclude Include="Object3D.h" />
+    <ClInclude Include="Object3DRenderer.h" />
     <ClInclude Include="ParticleEmitter.h" />
     <ClInclude Include="ParticleSystem.h" />
     <ClInclude Include="engine\utility\StringUtility.h" />

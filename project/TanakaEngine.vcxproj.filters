@@ -99,6 +99,11 @@
     <ClCompile Include="Sprite.cpp" />
     <ClCompile Include="GraphicsUtility.cpp" />
     <ClCompile Include="TextureManager.cpp" />
+    <ClCompile Include="Object3DRenderer.cpp" />
+    <ClCompile Include="ModelData.cpp" />
+    <ClCompile Include="Model.cpp" />
+    <ClCompile Include="ModelManager.cpp" />
+    <ClCompile Include="Object3D.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl">
@@ -176,6 +181,11 @@
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="GraphicsUtility.h" />
     <ClInclude Include="TextureManager.h" />
+    <ClInclude Include="Object3DRenderer.h" />
+    <ClInclude Include="ModelData.h" />
+    <ClInclude Include="Model.h" />
+    <ClInclude Include="ModelManager.h" />
+    <ClInclude Include="Object3D.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">

@@ -43,6 +43,10 @@ void Window::Initialize() {
 	BOOL adjustWindowRectResult = AdjustWindowRect(&wrc, WS_OVERLAPPEDWINDOW, false);
 	assert(adjustWindowRectResult != FALSE);
 
+	// リリースビルドで警告が出ないようにする
+	(void)adjustWindowRectResult;
+	(void)registerClassResult;
+
 	// ウィンドウの生成
 	hwnd_ = CreateWindow(
 		wc_.lpszClassName, // クラス名

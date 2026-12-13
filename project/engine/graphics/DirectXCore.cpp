@@ -383,6 +383,9 @@ void DirectXCore::InitializeFence() {
 	// FenceのSignalを待つためのイベントを作成する
 	fenceEvent_ = CreateEvent(nullptr, FALSE, FALSE, nullptr);
 	assert(fenceEvent_ != nullptr);
+
+	// リリースビルドで警告が出ないようにする
+	(void)hr;
 }
 
 void DirectXCore::InitializeDXC() {
