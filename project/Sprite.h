@@ -66,6 +66,13 @@ class Sprite {
 	void SetTexture(const std::string &textureFilePath);
 
 
+	Sprite() = default;
+	~Sprite() = default;
+
+	// コピー禁止
+	Sprite(const Sprite &) = delete;
+	Sprite &operator=(const Sprite &) = delete;
+
 
   private:
 	// 頂点データ
