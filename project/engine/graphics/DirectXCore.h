@@ -72,6 +72,16 @@ class DirectXCore {
 
 
 
+	//=================================================================
+	// 定数
+	//=================================================================
+
+	// SRVの最大数
+	static constexpr uint32_t kMaxSRVCount = 512;
+
+
+
+
 	// コピー禁止
 	DirectXCore(const DirectXCore &) = delete;
 	DirectXCore &operator=(const DirectXCore &) = delete;

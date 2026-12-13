@@ -3,12 +3,15 @@
 #include "engine/platform/Window.h"
 #include "engine/graphics/DirectXCore.h"
 #include "GraphicsUtility.h"
+#include "TextureManager.h"
 #include <cassert>
 
-void Sprite::Initialize(SpriteRenderer *spriteRenderer, D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) {
+void Sprite::Initialize(SpriteRenderer *spriteRenderer, const std::string &textureFilePath) {
 	assert(spriteRenderer);
 	spriteRenderer_ = spriteRenderer;
-	textureHandle_ = textureHandle;
+
+	// テクスチャ番号の取得
+	SetTexture(textureFilePath);
 
 	// 頂点バッファの初期化
 	InitializeVertexBuffer();
@@ -21,27 +24,69 @@ void Sprite::Initialize(SpriteRenderer *spriteRenderer, D3D12_GPU_DESCRIPTOR_HAN
 
 	// 座標変換行列の初期化
 	InitializeTransformationMatrix();
+
+	// スプライトのサイズを画像のサイズに合わせる
+	size_ = textureSize_;
+
+	// 頂点・座標変換情報を更新
+	Update();
 }
 
 void Sprite::Update() {
+	// アンカーポイントを考慮した頂点座標
+	float left = 0.0f - anchorPoint_.x;
+	float right = 1.0f - anchorPoint_.x;
+	float top = 0.0f - anchorPoint_.y;
+	float bottom = 1.0f - anchorPoint_.y;
+
+	// 左右反転
+	if (isFlipX_) {
+		left = -left;
+		right = -right;
+	}
+
+	// 上下反転
+	if (isFlipY_) {
+		top = -top;
+		bottom = -bottom;
+	}
+
+
+	// テクスチャ情報を取得
+	const DirectX::TexMetadata &metadata = TextureManager::GetInstance().GetMetaData(textureIndex_);
+
+	// テクスチャ全体のサイズ
+	float textureWidth = static_cast<float>(metadata.width);
+	float textureHeight = static_cast<float>(metadata.height);
+
+	// 切り出し範囲をUV座標に変換
+	float texLeft = textureLeftTop_.x / textureWidth;
+
+	float texRight = (textureLeftTop_.x + textureSize_.x) / textureWidth;
+
+	float texTop = textureLeftTop_.y / textureHeight;
+
+	float texBottom = (textureLeftTop_.y + textureSize_.y) / textureHeight;
+
+
 	// 左下
-	vertexData_[0].position = {0.0f, 1.0f, 0.0f, 1.0f};
-	vertexData_[0].texcoord = {0.0f, 1.0f};
+	vertexData_[0].position = {left, bottom, 0.0f, 1.0f};
+	vertexData_[0].texcoord = {texLeft, texBottom};
 	vertexData_[0].normal = {0.0f, 0.0f, -1.0f};
 
 	// 左上
-	vertexData_[1].position = {0.0f, 0.0f, 0.0f, 1.0f};
-	vertexData_[1].texcoord = {0.0f, 0.0f};
+	vertexData_[1].position = {left, top, 0.0f, 1.0f};
+	vertexData_[1].texcoord = {texLeft, texTop};
 	vertexData_[1].normal = {0.0f, 0.0f, -1.0f};
 
 	// 右下
-	vertexData_[2].position = {1.0f, 1.0f, 0.0f, 1.0f};
-	vertexData_[2].texcoord = {1.0f, 1.0f};
+	vertexData_[2].position = {right, bottom, 0.0f, 1.0f};
+	vertexData_[2].texcoord = {texRight, texBottom};
 	vertexData_[2].normal = {0.0f, 0.0f, -1.0f};
 
 	// 右上
-	vertexData_[3].position = {1.0f, 0.0f, 0.0f, 1.0f};
-	vertexData_[3].texcoord = {1.0f, 0.0f};
+	vertexData_[3].position = {right, top, 0.0f, 1.0f};
+	vertexData_[3].texcoord = {texRight, texTop};
 	vertexData_[3].normal = {0.0f, 0.0f, -1.0f};
 
 	// 座標・回転・サイズを変換情報へ反映
@@ -80,7 +125,7 @@ void Sprite::Draw() {
 	commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResource_->GetGPUVirtualAddress());
 
 	// テクスチャを設定
-	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
+	commandList->SetGraphicsRootDescriptorTable(2, TextureManager::GetInstance().GetSrvHandleGPU(textureIndex_));
 
 	// 描画
 	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
@@ -178,6 +223,16 @@ void Sprite::InitializeTransformationMatrix() {
 	transformationMatrixData_->world = Matrix4x4::MakeIdentity4x4();
 }
 
+void Sprite::AdjustTextureSize() {
+	// テクスチャ情報を取得
+	const DirectX::TexMetadata &metadata = TextureManager::GetInstance().GetMetaData(textureIndex_);
+
+	// 切り出し範囲を画像全体にする
+	textureLeftTop_ = {0.0f, 0.0f};
+
+	textureSize_ = {static_cast<float>(metadata.width), static_cast<float>(metadata.height)};
+}
+
 Vector4 Sprite::GetColor() const {
 	assert(materialData_ != nullptr);
 	return materialData_->color;
@@ -186,4 +241,12 @@ Vector4 Sprite::GetColor() const {
 void Sprite::SetColor(const Vector4 &color) {
 	assert(materialData_ != nullptr);
 	materialData_->color = color;
+}
+
+void Sprite::SetTexture(const std::string &textureFilePath) {
+	// テクスチャ番号の取得
+	textureIndex_ = TextureManager::GetInstance().GetTextureIndexByFilePath(textureFilePath);
+
+	// 切り出し範囲を初期化
+	AdjustTextureSize();
 }
