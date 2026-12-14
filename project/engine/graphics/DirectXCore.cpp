@@ -421,19 +421,29 @@ void DirectXCore::InitializeViewportAndScissor() {
 }
 
 void DirectXCore::InitializeImGui() {
-	#ifdef USE_IMGUI
+#ifdef USE_IMGUI
 
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
 	ImGui_ImplWin32_Init(window_->GetHwnd());
-	ImGui_ImplDX12_Init(
-		device_.Get(), 2, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, srvDescriptorHeap_.Get(),
-		srvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart(),
-		srvDescriptorHeap_->GetGPUDescriptorHandleForHeapStart()
-	);
-	ImGuiIO &io = ImGui::GetIO();
-	io.Fonts->Build();
+
+	// ImGuiの初期化情報
+	ImGui_ImplDX12_InitInfo initInfo{};
+	initInfo.Device = device_.Get();
+	initInfo.CommandQueue = commandQueue_.Get();
+	initInfo.NumFramesInFlight = 2;
+	initInfo.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	initInfo.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	initInfo.SrvDescriptorHeap = srvDescriptorHeap_.Get();
+
+	// SRVのディスクリプタハンドル
+	initInfo.LegacySingleSrvCpuDescriptor = srvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
+
+	initInfo.LegacySingleSrvGpuDescriptor = srvDescriptorHeap_->GetGPUDescriptorHandleForHeapStart();
+
+	// DirectX12用ImGuiの初期化
+	ImGui_ImplDX12_Init(&initInfo);
 
 	#endif // USE_IMGUI
 }

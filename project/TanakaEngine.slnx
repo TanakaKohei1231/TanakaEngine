@@ -11,5 +11,10 @@
   <Folder Name="/ソリューション項目/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="TanakaEngine.vcxproj" Id="86d1af2a-f356-42d4-9021-3d80de84b638" />
+  <Project Path="externals/imgui/imgui.vcxproj" Id="99a44e73-172b-4191-a50c-56776928236e">
+    <BuildType Solution="Development|*" Project="Release" />
+  </Project>
+  <Project Path="TanakaEngine.vcxproj" Id="86d1af2a-f356-42d4-9021-3d80de84b638">
+    <BuildDependency Project="externals/imgui/imgui.vcxproj" />
+  </Project>
 </Solution>
