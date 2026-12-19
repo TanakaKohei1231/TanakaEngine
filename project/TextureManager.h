@@ -1,19 +1,21 @@
 #pragma once
-#include <string>
-#include <vector>
+#include "externals/DirectXTex/DirectXTex.h"
 #include <cstdint>
 #include <d3d12.h>
+#include <string>
+#include <unordered_map>
 #include <wrl.h>
-#include "externals/DirectXTex/DirectXTex.h"
 
 // 前方宣言
 class DirectXCore;
+class SrvManager;
 
 class TextureManager {
   public:
 	static TextureManager &GetInstance();
 
-	void Initialize(DirectXCore *directXCore);
+	void Initialize(DirectXCore *directXCore, SrvManager *srvManager);
+
 	void Finalize();
 
 	// テクスチャの読み込み
@@ -22,38 +24,34 @@ class TextureManager {
 	// 転送用中間リソースの解放
 	void ReleaseIntermediateResources();
 
-	// テクスチャ番号の取得
-	uint32_t GetTextureIndexByFilePath(const std::string &filePath) const;
+	// SRVインデックスの取得
+	uint32_t GetSrvIndex(const std::string &filePath) const;
 
 	// GPUディスクリプタハンドルの取得
-	D3D12_GPU_DESCRIPTOR_HANDLE GetSrvHandleGPU(uint32_t textureIndex) const;
+	D3D12_GPU_DESCRIPTOR_HANDLE GetSrvHandleGPU(const std::string &filePath) const;
 
 	// メタデータの取得
-	const DirectX::TexMetadata &GetMetaData(uint32_t textureIndex) const;
+	const DirectX::TexMetadata &GetMetaData(const std::string &filePath) const;
 
   private:
-
-	// SRVの開始番号
-	static constexpr uint32_t kSRVIndexTop = 2;
-
-	 // テクスチャデータ
+	// テクスチャデータ
 	struct TextureData {
-		std::string filePath;
 		DirectX::TexMetadata metadata{};
 
 		Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-
 		Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource;
+
+		uint32_t srvIndex = 0;
 
 		D3D12_CPU_DESCRIPTOR_HANDLE srvHandleCPU{};
 		D3D12_GPU_DESCRIPTOR_HANDLE srvHandleGPU{};
 	};
 
-
 	DirectXCore *directXCore_ = nullptr;
+	SrvManager *srvManager_ = nullptr;
 
 	// テクスチャ一覧
-	std::vector<TextureData> textureDatas_;
+	std::unordered_map<std::string, TextureData> textureDatas_;
 
 	// シングルトンにする
 	TextureManager() = default;

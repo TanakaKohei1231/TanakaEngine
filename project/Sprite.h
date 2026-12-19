@@ -40,8 +40,6 @@ class Sprite {
 
 	Vector2 GetTextureSize() const { return textureSize_; }
 
-	// テクスチャ番号の取得
-	uint32_t GetTextureIndex() const { return textureIndex_; }
 
 
 
@@ -120,8 +118,8 @@ class Sprite {
 	Microsoft::WRL::ComPtr<ID3D12Resource> transformationMatrixResource_;
 	TransformationMatrix *transformationMatrixData_ = nullptr;
 
-	// テクスチャ番号
-	uint32_t textureIndex_ = 0;
+	// テクスチャファイルパス
+	std::string textureFilePath_;
 
 	// 座標・回転・サイズ
 	Vector2 position_ = {0.0f, 0.0f};

@@ -65,3 +65,10 @@ D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(
 	uint32_t descriptorSize,
 	uint32_t index
 );
+
+// ディスクリプタヒープの生成
+Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(const Microsoft::WRL::ComPtr<ID3D12Device> &device, D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
+
+// 深度ステンシル用テクスチャリソースの生成
+Microsoft::WRL::ComPtr<ID3D12Resource>
+CreateDepthStencilTextureResource(const Microsoft::WRL::ComPtr<ID3D12Device> &device, int32_t width, int32_t height);

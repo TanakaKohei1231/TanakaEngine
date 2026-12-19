@@ -2,6 +2,7 @@
 #include "engine/utility/Logger.h"
 #include "engine/utility/StringUtility.h"
 #include "engine/platform/Window.h"
+#include "GraphicsUtility.h"
 #include <cassert>
 #include <format>
 #include <stdexcept>
@@ -83,10 +84,6 @@ void DirectXCore::PreDraw() {
 
 	// 深度バッファをクリア
 	commandList_->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-
-	// 描画用ディスクリプタヒープの設定
-	ID3D12DescriptorHeap *descriptorHeaps[] = {srvDescriptorHeap_.Get()};
-	commandList_->SetDescriptorHeaps(1, descriptorHeaps);
 
 	// ビューポートの設定
 	commandList_->RSSetViewports(1, &viewport_);
@@ -314,18 +311,11 @@ void DirectXCore::InitializeSwapChain() {
 }
 
 void DirectXCore::InitializeDescriptorHeaps() {
-	// ディスクリプタヒープの生成
-	// RTV用のヒープでディスクリプタの数は2。SRVはshader内で触るものではないので、shaderVisibleはfalse
+	// RTV用ディスクリプタヒープの生成
 	rtvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
 
-	// SRV用のヒープでディスクリプタの数はkMaxSRVCount。SRVはshader内で触るものなので、shaderVisibleはtrue
-	srvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, kMaxSRVCount, true);
-
-	// DSV用のヒープでディスクリプタの数は1。DSVはShader内で触るものではないので、shaderVisibleはfalse
+	// DSV用ディスクリプタヒープの生成
 	dsvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
-
-	// DescriptorSizeを取得
-	descriptorSizeSRV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 }
 
 void DirectXCore::InitializeRenderTargetView() {
@@ -423,27 +413,27 @@ void DirectXCore::InitializeViewportAndScissor() {
 void DirectXCore::InitializeImGui() {
 #ifdef USE_IMGUI
 
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGui::StyleColorsDark();
-	ImGui_ImplWin32_Init(window_->GetHwnd());
+	//IMGUI_CHECKVERSION();
+	//ImGui::CreateContext();
+	//ImGui::StyleColorsDark();
+	//ImGui_ImplWin32_Init(window_->GetHwnd());
 
-	// ImGuiの初期化情報
-	ImGui_ImplDX12_InitInfo initInfo{};
-	initInfo.Device = device_.Get();
-	initInfo.CommandQueue = commandQueue_.Get();
-	initInfo.NumFramesInFlight = 2;
-	initInfo.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-	initInfo.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
-	initInfo.SrvDescriptorHeap = srvDescriptorHeap_.Get();
+	//// ImGuiの初期化情報
+	//ImGui_ImplDX12_InitInfo initInfo{};
+	//initInfo.Device = device_.Get();
+	//initInfo.CommandQueue = commandQueue_.Get();
+	//initInfo.NumFramesInFlight = 2;
+	//initInfo.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	//initInfo.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	//initInfo.SrvDescriptorHeap = srvDescriptorHeap_.Get();
 
-	// SRVのディスクリプタハンドル
-	initInfo.LegacySingleSrvCpuDescriptor = srvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
+	//// SRVのディスクリプタハンドル
+	//initInfo.LegacySingleSrvCpuDescriptor = srvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
 
-	initInfo.LegacySingleSrvGpuDescriptor = srvDescriptorHeap_->GetGPUDescriptorHandleForHeapStart();
+	//initInfo.LegacySingleSrvGpuDescriptor = srvDescriptorHeap_->GetGPUDescriptorHandleForHeapStart();
 
-	// DirectX12用ImGuiの初期化
-	ImGui_ImplDX12_Init(&initInfo);
+	//// DirectX12用ImGuiの初期化
+	//ImGui_ImplDX12_Init(&initInfo);
 
 	#endif // USE_IMGUI
 }
@@ -505,57 +495,4 @@ void DirectXCore::WaitForGPU() {
 
 		WaitForSingleObject(fenceEvent_, INFINITE);
 	}
-}
-
-ComPtr<ID3D12DescriptorHeap> DirectXCore::CreateDescriptorHeap(const ComPtr<ID3D12Device> &device, D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible) {
-
-	ComPtr<ID3D12DescriptorHeap> descriptorHeap;
-	D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
-	descriptorHeapDesc.Type = heapType;
-	descriptorHeapDesc.NumDescriptors = numDescriptors;
-	descriptorHeapDesc.Flags = shaderVisible ? D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE : D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-
-	HRESULT hr = device->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(descriptorHeap.GetAddressOf()));
-	
-	// ディスクリプタヒープの生成がうまくいかなかったら起動しない
-	assert(SUCCEEDED(hr));
-
-	// リリースビルドではassertが通らないのでhrの値を使わないため、警告が出ないようにする
-	(void)hr;
-
-	return descriptorHeap;
-}
-
-
-ComPtr<ID3D12Resource> DirectXCore::CreateDepthStencilTextureResource(const ComPtr<ID3D12Device>& device,int32_t width, int32_t height) {
-	// 生成するResourceの設定
-	D3D12_RESOURCE_DESC resourceDesc{};
-	resourceDesc.Width = width;
-	resourceDesc.Height = height;
-	resourceDesc.MipLevels = 1;
-	resourceDesc.DepthOrArraySize = 1;
-	resourceDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-	resourceDesc.SampleDesc.Count = 1;
-	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-	resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
-
-	// 利用するHeapの設定
-	D3D12_HEAP_PROPERTIES heapProperties{};
-	heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
-
-	// 深度値のクリア設定
-	D3D12_CLEAR_VALUE depthClearValue{};
-	depthClearValue.DepthStencil.Depth = 1.0f;
-	depthClearValue.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-
-	// Resourceの生成
-	ComPtr<ID3D12Resource> resource;
-	HRESULT hr = device->CreateCommittedResource(&heapProperties, D3D12_HEAP_FLAG_NONE, &resourceDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &depthClearValue, IID_PPV_ARGS(resource.GetAddressOf()));
-
-	assert(SUCCEEDED(hr));
-
-	// リリースビルドではassertが通らないのでhrの値を使わないため、警告が出ないようにする
-	(void)hr;
-
-	return resource;
 }

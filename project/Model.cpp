@@ -50,11 +50,9 @@ void Model::Initialize(DirectXCore *directXCore, const std::string &name, const 
 
 			textureManager.LoadTexture(texturePath);
 
-			uint32_t textureIndex = textureManager.GetTextureIndexByFilePath(texturePath);
-
 			material.name = texturePath;
 
-			material.textureSrvHandleGPU = textureManager.GetSrvHandleGPU(textureIndex);
+			material.textureSrvHandleGPU = textureManager.GetSrvHandleGPU(texturePath);
 		}
 
 		meshes_.push_back(CreateMeshResource(device, meshData));

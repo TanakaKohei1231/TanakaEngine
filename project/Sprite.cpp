@@ -53,7 +53,7 @@ void Sprite::Update() {
 
 
 	// テクスチャ情報を取得
-	const DirectX::TexMetadata &metadata = TextureManager::GetInstance().GetMetaData(textureIndex_);
+	const DirectX::TexMetadata &metadata = TextureManager::GetInstance().GetMetaData(textureFilePath_);
 
 	// テクスチャ全体のサイズ
 	float textureWidth = static_cast<float>(metadata.width);
@@ -125,7 +125,7 @@ void Sprite::Draw() {
 	commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResource_->GetGPUVirtualAddress());
 
 	// テクスチャを設定
-	commandList->SetGraphicsRootDescriptorTable(2, TextureManager::GetInstance().GetSrvHandleGPU(textureIndex_));
+	commandList->SetGraphicsRootDescriptorTable(2, TextureManager::GetInstance().GetSrvHandleGPU(textureFilePath_));
 
 	// 描画
 	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
@@ -225,7 +225,7 @@ void Sprite::InitializeTransformationMatrix() {
 
 void Sprite::AdjustTextureSize() {
 	// テクスチャ情報を取得
-	const DirectX::TexMetadata &metadata = TextureManager::GetInstance().GetMetaData(textureIndex_);
+	const DirectX::TexMetadata &metadata = TextureManager::GetInstance().GetMetaData(textureFilePath_);
 
 	// 切り出し範囲を画像全体にする
 	textureLeftTop_ = {0.0f, 0.0f};
@@ -244,8 +244,8 @@ void Sprite::SetColor(const Vector4 &color) {
 }
 
 void Sprite::SetTexture(const std::string &textureFilePath) {
-	// テクスチャ番号の取得
-	textureIndex_ = TextureManager::GetInstance().GetTextureIndexByFilePath(textureFilePath);
+	// テクスチャファイルパスを保存
+	textureFilePath_ = textureFilePath;
 
 	// 切り出し範囲を初期化
 	AdjustTextureSize();

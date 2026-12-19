@@ -25,6 +25,7 @@
 #include "engine/utility/Logger.h"
 #include "engine/utility/StringUtility.h"
 #include "engine/graphics/DirectXCore.h"
+#include "engine/graphics/SrvManager.h"
 #include "engine/debug/DirectXResourceLeakChecker.h"
 #include "ParticleSystem.h"
 #include "Vector4.h"
@@ -301,9 +302,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	std::unique_ptr<DirectXCore> directXCore = std::make_unique<DirectXCore>();
 	directXCore->Initialize(log, window.get());
 
+	// SRVマネージャーの初期化
+	std::unique_ptr<SrvManager> srvManager = std::make_unique<SrvManager>();
+	srvManager->Initialize(directXCore.get());
+
 	// テクスチャマネージャーの初期化
 	TextureManager &textureManager = TextureManager::GetInstance();
-	textureManager.Initialize(directXCore.get());
+	textureManager.Initialize(directXCore.get(), srvManager.get());
 
 	// スプライト共通描画処理の初期化
 	SpriteRenderer spriteRenderer;
@@ -322,10 +327,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const auto &commandQueue = directXCore->GetCommandQueue();
 	const auto &commandAllocator = directXCore->GetCommandAllocator();
 	const auto &commandList = directXCore->GetCommandList();
-
-	const auto &srvDescriptorHeap = directXCore->GetSrvDescriptorHeap();
-
-	const uint32_t descriptorSizeSRV = directXCore->GetDescriptorSizeSRV();
 
 	const auto &dxcUtils = directXCore->GetDxcUtils();
 	const auto &dxcCompiler = directXCore->GetDxcCompiler();
@@ -630,35 +631,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	hr = commandList->Reset(commandAllocator.Get(), nullptr);
 	assert(SUCCEEDED(hr));
 
-	D3D12_SHADER_RESOURCE_VIEW_DESC instancingSrvDesc{};
+	// Instancing用SRVの確保
+	uint32_t instancingSrvIndex = srvManager->Allocate();
 
-	instancingSrvDesc.Format = DXGI_FORMAT_UNKNOWN;
+	// StructuredBuffer用SRVの生成
+	srvManager->CreateSRVForStructuredBuffer(instancingSrvIndex, instancingResource.Get(), ParticleSystem::kNumMaxInstance, static_cast<UINT>(sizeof(ParticleForGPU)));
 
-	instancingSrvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+	// GPUディスクリプタハンドルの取得
+	D3D12_GPU_DESCRIPTOR_HANDLE instancingSrvHandleGPU = srvManager->GetGPUDescriptorHandle(instancingSrvIndex);
 
-	instancingSrvDesc.ViewDimension = D3D12_SRV_DIMENSION_BUFFER;
-
-	instancingSrvDesc.Buffer.FirstElement = 0;
-	instancingSrvDesc.Buffer.Flags = D3D12_BUFFER_SRV_FLAG_NONE;
-
-	instancingSrvDesc.Buffer.NumElements = ParticleSystem::kNumMaxInstance;
-
-	instancingSrvDesc.Buffer.StructureByteStride = sizeof(ParticleForGPU);
-
-	// SRVの1番を使用
-	D3D12_CPU_DESCRIPTOR_HANDLE instancingSrvHandleCPU = GetCPUDescriptorHandle(srvDescriptorHeap, descriptorSizeSRV, 1);
-
-	D3D12_GPU_DESCRIPTOR_HANDLE instancingSrvHandleGPU = GetGPUDescriptorHandle(srvDescriptorHeap, descriptorSizeSRV, 1);
-
-	// SRVの生成
-	device->CreateShaderResourceView(instancingResource.Get(), &instancingSrvDesc, instancingSrvHandleCPU);
-
-
-// Emitterのワイヤーフレーム用テクスチャ
-	auto white1x1TextureSrvHandleGPU = textureManager.GetSrvHandleGPU(textureManager.GetTextureIndexByFilePath("resources/white1x1.png"));
+	// Emitterのワイヤーフレーム用テクスチャ
+	auto white1x1TextureSrvHandleGPU = textureManager.GetSrvHandleGPU("resources/white1x1.png");
 
 	// Particle用テクスチャ
-	auto circleSrvHandleGPU = textureManager.GetSrvHandleGPU(textureManager.GetTextureIndexByFilePath("resources/circle.png"));
+	auto circleSrvHandleGPU = textureManager.GetSrvHandleGPU("resources/circle.png");
 
 
 	ParticleDrawContext particleDrawContext{};
@@ -1291,6 +1277,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// 描画前処理
 		directXCore->PreDraw();
+
+		// SRV用ディスクリプタヒープの設定
+		srvManager->PreDraw();
 
 		// 3Dオブジェクト共通描画設定
 		object3DRenderer.PreDraw(directionalLightResource->GetGPUVirtualAddress());

@@ -76,7 +76,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_WINDOWS;USE_IMGUI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
@@ -161,6 +161,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="engine\graphics\DirectXCore.cpp" />
     <ClCompile Include="engine\debug\DirectXResourceLeakChecker.cpp" />
     <ClCompile Include="Ease.cpp" />
+    <ClCompile Include="engine\graphics\SrvManager.cpp" />
     <ClCompile Include="engine\input\Input.cpp" />
     <ClCompile Include="engine\utility\Logger.cpp" />
     <ClCompile Include="GraphicsUtility.cpp" />
@@ -217,6 +218,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="engine\graphics\DirectXCore.h" />
     <ClInclude Include="engine\debug\DirectXResourceLeakChecker.h" />
     <ClInclude Include="Ease.h" />
+    <ClInclude Include="engine\graphics\SrvManager.h" />
     <ClInclude Include="engine\input\Input.h" />
     <ClInclude Include="engine\utility\Logger.h" />
     <ClInclude Include="engine\math\Matrix4x4.h" />

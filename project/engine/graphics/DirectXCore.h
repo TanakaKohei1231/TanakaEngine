@@ -47,11 +47,7 @@ class DirectXCore {
 	const Microsoft::WRL::ComPtr<IDXGISwapChain4> &GetSwapChain() const { return swapChain_; }
 
 	// ディスクリプタヒープ
-	const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> &GetSrvDescriptorHeap() const { return srvDescriptorHeap_; }
-
 	const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> &GetDsvDescriptorHeap() const { return dsvDescriptorHeap_; }
-
-	uint32_t GetDescriptorSizeSRV() const { return descriptorSizeSRV_; }
 
 	// バックバッファとRTV
 	ID3D12Resource *GetBackBufferResource(uint32_t index) const { return swapChainResources_[index].Get(); }
@@ -69,16 +65,6 @@ class DirectXCore {
 	const D3D12_VIEWPORT &GetViewport() const { return viewport_; }
 
 	const D3D12_RECT &GetScissorRect() const { return scissorRect_; }
-
-
-
-	//=================================================================
-	// 定数
-	//=================================================================
-
-	// SRVの最大数
-	static constexpr uint32_t kMaxSRVCount = 512;
-
 
 
 
@@ -110,11 +96,7 @@ class DirectXCore {
 
 	// ディスクリプタヒープ
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_;
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> srvDescriptorHeap_;
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_;
-
-	// ディスクリプタサイズ
-	uint32_t descriptorSizeSRV_ = 0;
 
 	// スワップチェーンのバックバッファ
 	Microsoft::WRL::ComPtr<ID3D12Resource> swapChainResources_[2];
@@ -189,10 +171,4 @@ class DirectXCore {
 
 	// FPS固定処理の更新
 	void UpdateFixFPS();
-
-	// ディスクリプタヒープの生成
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(const Microsoft::WRL::ComPtr<ID3D12Device> &device, D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
-
-	// 深度ステンシル用テクスチャリソースの生成
-	Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(const Microsoft::WRL::ComPtr<ID3D12Device> &device, int32_t width, int32_t height);
 };
