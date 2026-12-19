@@ -49,15 +49,6 @@
 #pragma comment(lib, "xaudio2.lib")
 #pragma comment(lib, "xinput.lib")
 
-#ifdef USE_IMGUI
-
-#include"imgui.h"
-#include"imgui_impl_dx12.h"
-#include"imgui_impl_win32.h"
-
-extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
-
-#endif // USE_IMGUI
 
 using namespace Logger;
 using namespace StringUtility;
@@ -778,11 +769,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// ライティング方式
 	int lightingType = LIGHTING_HALF_LAMBERT;
 
+	#ifdef USE_IMGUI
+
 	const char *lightingTypeItems[] = {
 		"None",
 		"Lambert",
 		"Half Lambert",
 	};
+
+	#endif // !USE_IMGUI
 
 	std::unique_ptr<DebugCamera> debugCamera = std::make_unique<DebugCamera>();
 
@@ -796,6 +791,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 生成済みオブジェクト一覧
 	std::vector<std::unique_ptr<Object3D>> objectInstances;
 
+	#ifdef USE_IMGUI
+
 	auto createObject = [&](const Model *model, const Vector3 &position) {
 		auto object = std::make_unique<Object3D>();
 
@@ -805,6 +802,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		objectInstances.push_back(std::move(object));
 	};
+
+	#endif // !USE_IMGUI
+
 
 	// ImGuiで設定するパーティクルの更新速度
 	float imguiDeltaTime = 1.0f / 60.0f;
