@@ -11,16 +11,6 @@
 #pragma comment(lib, "d3d12.lib")
 #pragma comment(lib, "dxgi.lib")
 
-#ifdef USE_IMGUI
-
-#include "imgui.h"
-#include "imgui_impl_dx12.h"
-#include "imgui_impl_win32.h"
-
-extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
-
-#endif // USE_IMGUI
-
 using namespace Microsoft::WRL;
 using namespace Logger;
 using namespace StringUtility;
@@ -43,7 +33,6 @@ void DirectXCore::Initialize(std::ostream &log, Window *window) {
 	InitializeFence();
 	InitializeDXC();
 	InitializeViewportAndScissor();
-	InitializeImGui();
 }
 
 DirectXCore::~DirectXCore() {
@@ -408,34 +397,6 @@ void DirectXCore::InitializeViewportAndScissor() {
 	scissorRect_.right = Window::kClientWidth;
 	scissorRect_.top = 0;
 	scissorRect_.bottom = Window::kClientHeight;
-}
-
-void DirectXCore::InitializeImGui() {
-#ifdef USE_IMGUI
-
-	//IMGUI_CHECKVERSION();
-	//ImGui::CreateContext();
-	//ImGui::StyleColorsDark();
-	//ImGui_ImplWin32_Init(window_->GetHwnd());
-
-	//// ImGuiの初期化情報
-	//ImGui_ImplDX12_InitInfo initInfo{};
-	//initInfo.Device = device_.Get();
-	//initInfo.CommandQueue = commandQueue_.Get();
-	//initInfo.NumFramesInFlight = 2;
-	//initInfo.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-	//initInfo.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
-	//initInfo.SrvDescriptorHeap = srvDescriptorHeap_.Get();
-
-	//// SRVのディスクリプタハンドル
-	//initInfo.LegacySingleSrvCpuDescriptor = srvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
-
-	//initInfo.LegacySingleSrvGpuDescriptor = srvDescriptorHeap_->GetGPUDescriptorHandleForHeapStart();
-
-	//// DirectX12用ImGuiの初期化
-	//ImGui_ImplDX12_Init(&initInfo);
-
-	#endif // USE_IMGUI
 }
 
 void DirectXCore::InitializeFixFPS() {

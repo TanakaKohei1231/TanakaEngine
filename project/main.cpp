@@ -27,6 +27,7 @@
 #include "engine/graphics/DirectXCore.h"
 #include "engine/graphics/SrvManager.h"
 #include "engine/debug/DirectXResourceLeakChecker.h"
+#include "engine/debug/ImGuiManager.h"
 #include "ParticleSystem.h"
 #include "Vector4.h"
 #include "ParticleEmitter.h"
@@ -305,6 +306,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// SRVマネージャーの初期化
 	std::unique_ptr<SrvManager> srvManager = std::make_unique<SrvManager>();
 	srvManager->Initialize(directXCore.get());
+
+	// ImGuiマネージャーの初期化
+	std::unique_ptr<ImGuiManager> imguiManager = std::make_unique<ImGuiManager>();
+	imguiManager->Initialize(window.get(), directXCore.get(), srvManager.get());
 
 	// テクスチャマネージャーの初期化
 	TextureManager &textureManager = TextureManager::GetInstance();
@@ -823,18 +828,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 入力更新
 		Input::GetInstance()->Update();
 
+		// ImGuiの受付開始
+		imguiManager->Begin();
 
-		// ===========================================================
-		// ImGuiの準備
-		// ===========================================================
-
-		#ifdef USE_IMGUI
-
-		ImGui_ImplDX12_NewFrame();
-		ImGui_ImplWin32_NewFrame();
-		ImGui::NewFrame();
-
-		#endif // USE_IMGUI
 
 		// ===========================================================
 		// ここからゲームの処理
@@ -1256,12 +1252,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		directionalLightData->direction = Vector3::Normalize(directionalLightData->direction);
 
 
-		#ifdef USE_IMGUI
-
-		// ImGuiの内部コマンドを生成する
-		ImGui::Render();
-
-		#endif // USE_IMGUI
+		// ImGuiの受付終了
+		imguiManager->End();
 
 
 		//
@@ -1334,35 +1326,25 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 
 
-		#ifdef USE_IMGUI
-
-		// 実際のcommandListのImGuiの描画コマンドを積む
-		ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList.Get());
-
-		#endif // USE_IMGUI
+		// ImGuiの描画
+		imguiManager->Draw();
 
 
 		// 描画後処理
 		directXCore->PostDraw();
 	}
 
-	#ifdef USE_IMGUI
+	// GPUの処理完了待機
+	directXCore->WaitForGPU();
 
 	// ImGuiの終了処理
-	ImGui_ImplDX12_Shutdown();
-	ImGui_ImplWin32_Shutdown();
-	ImGui::DestroyContext();
-
-	#endif // USE_IMGUI
+	imguiManager->Finalize();
 
 	// XAudio2解放
 	xAudio2.Reset();
 
 	// 音声データ解放
 	SoundUnload(&soundData1);
-
-	// GPUの処理完了待機
-	directXCore->WaitForGPU();
 
 	// 3Dオブジェクトの解放
 	objectInstances.clear();

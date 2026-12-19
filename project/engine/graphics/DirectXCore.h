@@ -66,6 +66,8 @@ class DirectXCore {
 
 	const D3D12_RECT &GetScissorRect() const { return scissorRect_; }
 
+	// バックバッファの数を取得
+	uint32_t GetSwapChainResourcesNum() const { return static_cast<uint32_t>(_countof(swapChainResources_)); }
 
 
 	// コピー禁止
@@ -162,9 +164,6 @@ class DirectXCore {
 
 	// ビューポートとシザリング矩形の初期化
 	void InitializeViewportAndScissor();
-
-	// ImGuiの初期化
-	void InitializeImGui();
 
 	// FPS固定処理の初期化
 	void InitializeFixFPS();

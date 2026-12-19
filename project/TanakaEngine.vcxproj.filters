@@ -80,6 +80,9 @@
     <ClCompile Include="engine\graphics\SrvManager.cpp">
       <Filter>engine\graphics</Filter>
     </ClCompile>
+    <ClCompile Include="engine\debug\ImGuiManager.cpp">
+      <Filter>engine\debug</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl">
@@ -140,6 +143,9 @@
     <ClInclude Include="Object3D.h" />
     <ClInclude Include="engine\graphics\SrvManager.h">
       <Filter>engine\graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\debug\ImGuiManager.h">
+      <Filter>engine\debug</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
